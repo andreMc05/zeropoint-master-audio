@@ -39,8 +39,6 @@ Deploy `dist/` to any static HTTPS host and copy the headers from `deploy/` (ngi
 | [docs/AUDIO-QUALITY.md](docs/AUDIO-QUALITY.md) | Standards, algorithms, verification evidence |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and controls |
 | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | WCAG 2.2 AA / Section 508 conformance notes |
-| [MEMORY.md](MEMORY.md) | Project memory: decisions, invariants, status (for humans and AI assistants) |
-| [CLAUDE.md](CLAUDE.md) · [docs/CLAUDE-EFFICIENCY.md](docs/CLAUDE-EFFICIENCY.md) | Working with Claude Code efficiently |
 | [docs/CURSOR.md](docs/CURSOR.md) · `.cursor/rules/` | Working with Cursor efficiently |
 
 ## Project layout
