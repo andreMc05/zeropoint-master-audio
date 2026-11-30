@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!--CSP-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="ZeroPoint Audio — non-destructive stereo zero-balance, loudness and true-peak mastering. Audio never leaves your device.">
+  <title>ZeroPoint Audio — Non-destructive balance &amp; loudness mastering</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/styles.css">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M3 16h7l3-7 6 14 3-7h7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <p class="brand-name">ZeroPoint Audio</p>
+        <p class="brand-tag">Non-destructive balance &amp; loudness mastering</p>
+      </div>
+    </div>
+    <p class="privacy-badge"><span aria-hidden="true">🔒</span> Processed on this device. Your audio is never uploaded.</p>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1 class="visually-hidden">ZeroPoint Audio workspace</h1>
+
+    <ol class="steps" aria-label="Workflow progress">
+      <li data-step="load" aria-current="step">1. Load</li>
+      <li data-step="analyze">2. Analyze</li>
+      <li data-step="adjust">3. Adjust</li>
+      <li data-step="preview">4. Preview</li>
+      <li data-step="save">5. Save</li>
+    </ol>
+
+    <!-- 1. LOAD -->
+    <section class="panel" aria-labelledby="load-h">
+      <h2 id="load-h">1. Load audio</h2>
+      <div id="dropzone" class="dropzone">
+        <p class="dropzone-lead">Drag an audio file here, or</p>
+        <button type="button" id="choose-file" class="btn btn-primary">Choose audio file…</button>
+        <input type="file" id="file-input" class="visually-hidden" tabindex="-1" aria-hidden="true">
+        <p class="hint" id="formats-hint">WAV, BWF, AIFF and FLAC are processed losslessly. MP3, AAC/M4A and OGG/Opus are accepted but are lossy sources. Mono or stereo, up to 1&nbsp;GB / about 15&nbsp;minutes.</p>
+      </div>
+      <div id="load-status" class="status" role="status" aria-live="polite"></div>
+      <dl id="file-info" class="file-info" hidden></dl>
+      <ul id="source-warnings" class="notes" hidden></ul>
+    </section>
+
+    <!-- 2. ANALYZE & VISUALIZE -->
+    <section class="panel" id="analyze-panel" aria-labelledby="analyze-h" hidden>
+      <h2 id="analyze-h">2. Analyze &amp; visualize</h2>
+
+      <div class="wave-toolbar" role="toolbar" aria-label="Waveform view">
+        <fieldset class="segmented">
+          <legend class="visually-hidden">Waveform layers</legend>
+          <input type="radio" name="wave-layer" id="layer-both" value="both" checked><label for="layer-both">Before + after</label>
+          <input type="radio" name="wave-layer" id="layer-before" value="before"><label for="layer-before">Original</label>
+          <input type="radio" name="wave-layer" id="layer-after" value="after"><label for="layer-after">Processed</label>
+        </fieldset>
+        <div class="zoom-group">
+          <button type="button" class="btn btn-icon" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" class="btn btn-icon" id="zoom-fit">Fit</button>
+          <button type="button" class="btn btn-icon" id="zoom-in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+
+      <div class="wave-wrap">
+        <canvas id="wave" class="wave" role="img" aria-label="Waveform"></canvas>
+        <canvas id="wave-overlay" class="wave-overlay" aria-hidden="true"></canvas>
+        <div class="wave-legend" aria-hidden="true">
+          <span class="lg lg-before">Original</span>
+          <span class="lg lg-after">Processed</span>
+          <span class="lg lg-ceiling">True-peak ceiling</span>
+          <span class="lg lg-clip">Clipped in original</span>
+        </div>
+      </div>
+      <label class="seek-label" for="seek">Playback position <output id="time-readout" for="seek">0:00 / 0:00</output></label>
+      <input type="range" id="seek" class="seek" min="0" max="1000" step="1" value="0">
+      <label class="seek-label" for="scroll" id="scroll-label" hidden>Waveform scroll</label>
+      <input type="range" id="scroll" class="seek" min="0" max="1000" step="1" value="0" hidden>
+
+      <div class="meters">
+        <div class="balance-viz" aria-labelledby="balance-h">
+          <h3 id="balance-h">Stereo balance</h3>
+          <div class="balance-scale" aria-hidden="true">
+            <span>L +6</span><span>Center</span><span>R +6</span>
+          </div>
+          <div class="balance-track" aria-hidden="true">
+            <div class="balance-center"></div>
+            <div class="balance-dot balance-before" id="bal-dot-before"></div>
+            <div class="balance-dot balance-after" id="bal-dot-after"></div>
+          </div>
+          <p id="balance-text" class="balance-text"></p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="stats">
+            <caption>Technical measurements (ITU-R BS.1770-4 / EBU R128)</caption>
+            <thead><tr><th scope="col">Measurement</th><th scope="col">Original</th><th scope="col">Processed</th></tr></thead>
+            <tbody id="stats-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 + 4. ADJUST -->
+    <div class="controls-grid" id="adjust-panel" hidden>
+      <section class="panel" aria-labelledby="balance-ctl-h">
+        <h2 id="balance-ctl-h">3. Zero balance &amp; cleanup</h2>
+
+        <fieldset>
+          <legend>Balance correction</legend>
+          <div class="radio-row">
+            <input type="radio" name="balance-mode" id="bal-auto" value="auto"><label for="bal-auto">Auto zero <span class="sub">(match L/R loudness)</span></label>
+          </div>
+          <div class="radio-row">
+            <input type="radio" name="balance-mode" id="bal-manual" value="manual"><label for="bal-manual">Manual trim</label>
+          </div>
+          <div class="radio-row">
+            <input type="radio" name="balance-mode" id="bal-off" value="off"><label for="bal-off">Off</label>
+          </div>
+          <div class="field" id="manual-balance-field">
+            <label for="manual-balance">Manual balance <span class="sub">(negative = left, positive = right)</span></label>
+            <div class="slider-row">
+              <input type="range" id="manual-balance" aria-describedby="manual-balance-desc">
+              <input type="number" id="manual-balance-num" class="num" aria-label="Manual balance in decibels">
+              <span class="unit" aria-hidden="true">dB</span>
+            </div>
+            <p class="hint" id="manual-balance-desc">Moves the stereo image; half the trim is applied to each side so overall level is preserved.</p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cleanup</legend>
+          <div class="check-row">
+            <input type="checkbox" id="dc-removal"><label for="dc-removal">Remove DC offset</label>
+          </div>
+          <div class="field">
+            <label for="channel-mode">Channel fix</label>
+            <select id="channel-mode">
+              <option value="stereo">None (keep stereo as is)</option>
+              <option value="swap">Swap left and right</option>
+              <option value="left-to-both">Copy left to both (right channel is bad)</option>
+              <option value="right-to-both">Copy right to both (left channel is bad)</option>
+              <option value="mono-sum">Sum to mono (dual-mono output)</option>
+            </select>
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="invert-right" aria-describedby="phase-hint"><label for="invert-right">Invert right-channel polarity</label>
+          </div>
+          <p class="hint" id="phase-hint">Only use if the channels are out of phase (negative correlation).</p>
+        </fieldset>
+      </section>
+
+      <section class="panel" aria-labelledby="loud-h">
+        <h2 id="loud-h">Loudness &amp; peak safety</h2>
+        <div class="field">
+          <label for="preset">Delivery target</label>
+          <select id="preset" aria-describedby="preset-desc"></select>
+          <p class="hint" id="preset-desc"></p>
+        </div>
+        <div class="field">
+          <label for="target-lufs">Integrated loudness target</label>
+          <div class="slider-row">
+            <input type="range" id="target-lufs">
+            <input type="number" id="target-lufs-num" class="num" aria-label="Integrated loudness target in LUFS">
+            <span class="unit" aria-hidden="true">LUFS</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ceiling">True-peak ceiling</label>
+          <div class="slider-row">
+            <input type="range" id="ceiling">
+            <input type="number" id="ceiling-num" class="num" aria-label="True-peak ceiling in dBTP">
+            <span class="unit" aria-hidden="true">dBTP</span>
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="limiter" aria-describedby="limiter-hint"><label for="limiter">True-peak limiter (4× oversampled, look-ahead)</label>
+        </div>
+        <p class="hint" id="limiter-hint">Keep this on for delivery. It guarantees no inter-sample overs after encoding or broadcast processing.</p>
+        <div class="field">
+          <label for="release">Limiter release</label>
+          <div class="slider-row">
+            <input type="range" id="release">
+            <input type="number" id="release-num" class="num" aria-label="Limiter release in milliseconds">
+            <span class="unit" aria-hidden="true">ms</span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="fade-in">Fade in <span class="sub">(ms)</span></label>
+            <input type="number" id="fade-in" class="num wide">
+          </div>
+          <div class="field">
+            <label for="fade-out">Fade out <span class="sub">(ms)</span></label>
+            <input type="number" id="fade-out" class="num wide">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PREVIEW -->
+    <section class="panel" id="preview-panel" aria-labelledby="preview-h" hidden>
+      <h2 id="preview-h">4. Preview</h2>
+      <div class="transport" role="group" aria-label="Playback">
+        <button type="button" class="btn btn-primary" id="play" aria-keyshortcuts="Space">Play</button>
+        <button type="button" class="btn" id="stop">Stop</button>
+        <button type="button" class="btn btn-ab" id="ab" aria-pressed="true" aria-keyshortcuts="A">
+          Listening: <strong id="ab-label">Processed (B)</strong>
+        </button>
+        <div class="check-row inline">
+          <input type="checkbox" id="level-match" checked aria-describedby="level-match-hint"><label for="level-match">Level-matched A/B</label>
+        </div>
+        <div class="field inline">
+          <label for="volume">Monitor volume</label>
+          <input type="range" id="volume" min="0" max="100" value="80" aria-valuetext="80 percent">
+        </div>
+      </div>
+      <p class="hint" id="level-match-hint">Plays the original at the same loudness as the processed version so you judge balance and tone, not volume. Monitor volume never affects the saved file.</p>
+      <div class="render-status">
+        <progress id="render-progress" max="1" value="0" aria-label="Preview render progress"></progress>
+        <span id="render-label" class="status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="history" role="group" aria-label="Edit history">
+        <button type="button" class="btn" id="undo" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
+        <button type="button" class="btn" id="redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z">Redo</button>
+        <button type="button" class="btn" id="reset">Reset all settings</button>
+      </div>
+      <ul id="engine-notes" class="notes" aria-label="Engine notes" hidden></ul>
+    </section>
+
+    <!-- SAVE -->
+    <section class="panel" id="save-panel" aria-labelledby="save-h" hidden>
+      <h2 id="save-h">5. Save a new master</h2>
+      <p class="hint">Saving always creates a <strong>new file</strong>. Your original is never changed.</p>
+      <div class="controls-grid tight">
+        <fieldset>
+          <legend>Bit depth</legend>
+          <div class="radio-row"><input type="radio" name="bit-depth" id="bd-24" value="24"><label for="bd-24">24-bit PCM <span class="sub">(recommended for radio &amp; mastering)</span></label></div>
+          <div class="radio-row"><input type="radio" name="bit-depth" id="bd-16" value="16"><label for="bd-16">16-bit PCM <span class="sub">(CD / legacy systems)</span></label></div>
+          <div class="radio-row"><input type="radio" name="bit-depth" id="bd-32" value="32"><label for="bd-32">32-bit float <span class="sub">(further processing)</span></label></div>
+          <div class="check-row"><input type="checkbox" id="dither"><label for="dither">TPDF dither when reducing bit depth</label></div>
+        </fieldset>
+        <div>
+          <div class="field">
+            <label for="out-rate">Sample rate</label>
+            <select id="out-rate">
+              <option value="source">Keep source rate (no conversion)</option>
+              <option value="44100">44.1 kHz</option>
+              <option value="48000">48 kHz (broadcast standard)</option>
+              <option value="88200">88.2 kHz</option>
+              <option value="96000">96 kHz</option>
+            </select>
+          </div>
+          <div class="check-row"><input type="checkbox" id="bwf"><label for="bwf">Broadcast Wave metadata (BWF bext + loudness)</label></div>
+          <div class="check-row"><input type="checkbox" id="save-report" checked><label for="save-report">Also save the QC report (.json)</label></div>
+          <div class="field"><label for="meta-title">Title <span class="sub">(optional)</span></label><input type="text" id="meta-title" maxlength="120" autocomplete="off"></div>
+          <div class="field"><label for="meta-artist">Artist <span class="sub">(optional)</span></label><input type="text" id="meta-artist" maxlength="120" autocomplete="off"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-large" id="export">Save new master (WAV)</button>
+      <div class="render-status">
+        <progress id="export-progress" max="1" value="0" aria-label="Export progress" hidden></progress>
+        <span id="export-label" class="status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="qc" class="qc" hidden>
+        <h3 id="qc-h" tabindex="-1">Delivery quality check</h3>
+        <p id="qc-summary" class="qc-summary"></p>
+        <ul id="qc-list" class="qc-list" aria-labelledby="qc-h"></ul>
+        <p id="qc-downloads" class="qc-downloads"></p>
+      </div>
+    </section>
+
+    <details class="panel shortcuts">
+      <summary>Keyboard shortcuts &amp; accessibility options</summary>
+      <div class="check-row"><input type="checkbox" id="shortcuts-enabled" checked><label for="shortcuts-enabled">Enable single-key shortcuts (Space, A)</label></div>
+      <table class="stats">
+        <caption class="visually-hidden">Keyboard shortcuts</caption>
+        <thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Space</kbd></td><td>Play / pause (when focus is not on a control)</td></tr>
+          <tr><td><kbd>A</kbd></td><td>Toggle original (A) / processed (B)</td></tr>
+          <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></td><td>Undo setting change</td></tr>
+          <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>Redo</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>→</kbd> on the position slider</td><td>Seek</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <p>Measurements follow ITU-R BS.1770-4, EBU R128 / Tech 3341–3342 and ATSC A/85. Platform targets change — confirm the current spec before critical deliveries.</p>
+  </footer>
+
+  <div id="announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="alert" class="visually-hidden" role="alert" aria-atomic="true"></div>
+</body>
+</html>

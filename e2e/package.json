@@ -1,0 +1,7 @@
+{
+  "name": "zeropoint-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Optional headless-Chrome end-to-end + axe-core accessibility audit. Kept separate so the app has no extra deps.",
+  "devDependencies": { "puppeteer-core": "24.x", "axe-core": "4.x" }
+}

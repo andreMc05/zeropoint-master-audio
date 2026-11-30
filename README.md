@@ -59,4 +59,3 @@ deploy/           nginx / static-host security headers
 ## Browser support
 
 Current Chrome, Edge, Firefox and Safari, served over HTTPS or localhost (Web Crypto and module workers need a secure context).
-# zeropoint-master-audio
