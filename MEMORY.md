@@ -4,7 +4,7 @@
 > Update the **Decision log** and **Status** whenever you change behaviour. Keep it under ~200 lines.
 
 ## What this is
-ZeroPoint Audio: browser-based, local-first tool to **load → visualize → zero-balance → preview → save** an audio file **non-destructively**, producing radio/broadcast-grade masters. Owner: Andre McGruder.
+ZeroPoint Audio: browser-based, local-first tool to **load → visualize → zero-balance → preview → save** an audio file **non-destructively**, producing a new delivery master. Owner: Andre McGruder.
 
 ## Invariants (never break these)
 1. **Non-destructive.** `src/audio/**` never mutates its input. Every stage allocates. The worker's source is frozen and fingerprinted, and export re-verifies the fingerprint. Test: `tests/engine.test.ts › Non-destructive guarantee`.

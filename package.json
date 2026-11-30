@@ -1,7 +1,7 @@
 {
   "name": "zeropoint-audio",
   "version": "1.0.0",
-  "description": "Non-destructive, local-first audio zero-balance, loudness and true-peak mastering tool with broadcast-grade export.",
+  "description": "Non-destructive, local-first audio zero-balance, loudness and true-peak mastering tool.",
   "private": true,
   "type": "module",
   "license": "UNLICENSED",

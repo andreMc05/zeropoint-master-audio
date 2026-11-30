@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="ZeroPoint Audio — non-destructive stereo zero-balance, loudness and true-peak mastering. Audio never leaves your device.">
+  <meta name="description" content="ZeroPoint Audio — non-destructive mono or stereo zero-balance, loudness and true-peak mastering. Audio never leaves your device.">
   <title>ZeroPoint Audio — Non-destructive balance &amp; loudness mastering</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/styles.css">
@@ -47,7 +47,7 @@
         <p class="dropzone-lead">Drag an audio file here, or</p>
         <button type="button" id="choose-file" class="btn btn-primary">Choose audio file…</button>
         <input type="file" id="file-input" class="visually-hidden" tabindex="-1" aria-hidden="true">
-        <p class="hint" id="formats-hint">WAV, BWF, AIFF and FLAC are processed losslessly. MP3, AAC/M4A and OGG/Opus are accepted but are lossy sources. Mono or stereo, up to 1&nbsp;GB / about 15&nbsp;minutes.</p>
+        <p class="hint" id="formats-hint">WAV, BWF, and AIFF are decoded bit-exact. FLAC is lossless on disk, but the browser decodes it. MP3, M4A, and OGG can be loaded, and they are the wrong source for delivery. Mono or stereo, up to 1&nbsp;GB / about 15&nbsp;minutes.</p>
       </div>
       <div id="load-status" class="status" role="status" aria-live="polite"></div>
       <dl id="file-info" class="file-info" hidden></dl>
@@ -186,7 +186,7 @@
         <div class="check-row">
           <input type="checkbox" id="limiter" aria-describedby="limiter-hint"><label for="limiter">True-peak limiter (4× oversampled, look-ahead)</label>
         </div>
-        <p class="hint" id="limiter-hint">Keep this on for delivery. It guarantees no inter-sample overs after encoding or broadcast processing.</p>
+        <p class="hint" id="limiter-hint">Keep this on for delivery. The look-ahead true-peak limiter holds peaks under the ceiling so they can survive encoding and broadcast processing. It warns if it reduces peaks by more than 6 dB.</p>
         <div class="field">
           <label for="release">Limiter release</label>
           <div class="slider-row">

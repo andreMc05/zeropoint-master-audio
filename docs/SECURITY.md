@@ -13,7 +13,7 @@
 | Output files | Metadata injection / path traversal | Title/artist sanitised (NFC, control and bidi-override chars stripped, 120-char cap); bext is ASCII-only; download names reduced to `[\w\- .]`, no path parts. |
 | Worker boundary | Malformed messages | Worker validates message shape and re-sanitises params (whitelisted enums, clamped numbers, unknown keys dropped). |
 | Memory exhaustion | Huge/hostile files | 1 GiB file cap, ~15 min sample cap, 2 channels max, rate 8–192 kHz. Worker crash is surfaced as a friendly error. |
-| Integrity of master | Silent corruption / accidental overwrite | Original never written; SHA-256 of source file + PCM fingerprint re-verified at export; output SHA-256 in the QC report and BWF comment. |
+| Integrity of master | Silent corruption / accidental overwrite | Original file is never written. The file SHA-256 is taken at load, stored, used to seed dither, and written into the WAV comment. Export rechecks a SHA-256 of the audio buffers being held, not the original file bytes. The output SHA-256 is in the QC report. |
 
 ## Headers
 Single source of truth: `security-headers.ts` (used by `vite dev`/`vite preview`), mirrored in `deploy/nginx.conf` and `deploy/_headers`. The production build also embeds the CSP as a `<meta>` fallback (minus `frame-ancestors`, which browsers ignore in meta).

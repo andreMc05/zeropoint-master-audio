@@ -110,4 +110,4 @@ The worker re-sanitises everything (`sanitizeParams` / `sanitizeExport`). It nev
 | Codecs & hardening | Vitest | 24/32f round-trip, dither determinism, BWF fields, AIFF, 300-case fuzz, param sanitising |
 | Invariants | Vitest | Source hash unchanged across every option combination; deterministic output |
 | Independent check | Vitest + ffmpeg | `ebur128` reads exports on target and ≤ ceiling |
-| End-to-end + a11y | Puppeteer + axe-core (`e2e/`) | Real browser under production CSP: load → preview → A/B → undo → export → QC; 0 axe violations |
+| End-to-end + a11y | Puppeteer + axe-core (`e2e/`) | Optional. The documented run in `docs/ACCESSIBILITY.md` reported 0 violations. It is not part of CI. |

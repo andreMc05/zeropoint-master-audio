@@ -554,7 +554,7 @@ export class App {
     const fails = report.checks.filter((c) => c.status === 'fail').length;
     const warns = report.checks.filter((c) => c.status === 'warn').length;
     $('qc-summary').textContent = status === 'pass'
-      ? 'All delivery checks passed. This master is ready for radio, streaming and broadcast submission.'
+      ? 'All delivery checks passed on the saved file.'
       : status === 'warn'
         ? `Ready, with ${warns} warning${warns === 1 ? '' : 's'} to review below.`
         : `${fails} check${fails === 1 ? '' : 's'} failed. Review before delivering.`;

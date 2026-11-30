@@ -1,17 +1,17 @@
 # ZeroPoint Audio
 
-**Non-destructive stereo zero-balance, loudness and true-peak mastering. Local-first, so your audio never leaves the device.**
+**Non-destructive mono or stereo zero-balance, loudness and true-peak mastering. Local-first, so your audio never leaves the device.**
 
 Load a mix, see exactly what's wrong (L/R imbalance, DC offset, clipping, loudness, inter-sample peaks), fix it with one setting change, A/B it level-matched, and save a **new** broadcast-ready WAV. The app checks the saved file against delivery specs before you hand it over.
 
 | | |
 |---|---|
-| **Non-destructive** | The original file and decoded audio are never modified. Edits are parameters, and every render starts again from the untouched source. A SHA-256 fingerprint of the source is checked again at export time. |
+| **Non-destructive** | The user's file is never written. Edits are parameters, and every render starts again from the working copy held in memory. On compressed files, non-finite samples are zeroed in that copy before it becomes the source, and that working copy is what gets fingerprinted. Export checks that fingerprint again. The file SHA-256 is taken at load, stored, used to seed dither, and written into the WAV comment. |
 | **Zero balance** | Measures each channel's BS.1770 loudness (perceptual, not raw RMS) and splits the correction ±½ across L/R so overall level is kept. |
-| **Pro quality** | ITU-R BS.1770-4 / EBU R128 metering; 4× oversampled look-ahead true-peak limiter; iterative "loudness lock" to ±0.05 LU; ≥100 dB SRC; seeded TPDF dither; 24-bit / 32-float BWF with EBU loudness metadata. |
+| **Metering and export** | ITU-R BS.1770-4 / EBU R128 metering; 4× oversampled look-ahead true-peak limiter; iterative "loudness lock" to ±0.05 LU; ≥100 dB SRC; seeded TPDF dither; 24-bit / 32-float BWF with EBU loudness metadata. |
 | **Verified** | Matches EBU Tech 3341 test vectors. Exports are cross-checked with ffmpeg's independent `ebur128` meter, which reads them on target and at or below the ceiling. |
 | **Secure** | No network calls, strict CSP with Trusted Types, magic-byte validation, bounds-checked parsers, fuzz-tested, zero runtime dependencies. |
-| **Accessible** | WCAG 2.2 AA / Section 508: full keyboard support, screen-reader announcements, no colour-only meaning, high-contrast and reduced-motion support. axe-core reports 0 violations. |
+| **Accessible** | WCAG 2.2 AA / Section 508: full keyboard support, screen-reader announcements, no colour-only meaning, high-contrast and reduced-motion support. The documented axe-core run in [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) reported 0 violations. That audit is optional under `e2e/` and is not part of CI. |
 
 ## Quick start
 
